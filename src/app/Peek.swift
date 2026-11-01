@@ -89,8 +89,11 @@ final class PeekView: NSView {
     ])
     group.addSubview(addressPill)
 
+    let openButton = IconButton(symbol: "macwindow.badge.plus", tooltip: "Open as Tab (⌘↩)", target: self, action: #selector(openAsTab))
+    // Its badge hangs below the window, which then sits high next to the others.
+    openButton.iconDrop = 1
     let buttons = [
-      IconButton(symbol: "macwindow.badge.plus", tooltip: "Open as Tab (⌘↩)", target: self, action: #selector(openAsTab)),
+      openButton,
       IconButton(symbol: "tray.and.arrow.down", tooltip: "Collect Page (⌘S)", target: self, action: #selector(collect)),
       IconButton(symbol: "link", tooltip: "Copy Link", target: self, action: #selector(copyLink)),
       IconButton(symbol: "xmark", tooltip: "Close (esc)", target: self, action: #selector(close)),

@@ -815,6 +815,7 @@ final class JournalView: ColumnPageView {
   private var shownDays: [NoteRef] = []
   private var editors: [NoteRef: MarkdownEditorView] = [:]
   private var headers: [NoteRef: NSView] = [:]
+  private var moreButton: NSButton?
   private var dayLimit = 10
   private var builtForToday: NoteRef?
 
@@ -832,9 +833,29 @@ final class JournalView: ColumnPageView {
       return true
     }
     NotificationCenter.default.addObserver(self, selector: #selector(notesChanged(_:)), name: .notesDidChange, object: nil)
+    NotificationCenter.default.addObserver(self, selector: #selector(scrolled), name: NSView.boundsDidChangeNotification,
+                                           object: scrollView.contentView)
   }
 
   required init?(coder: NSCoder) { fatalError() }
+
+  /// A load of earlier days is on its way (one per scroll, once laid out).
+  private var loadingMore = false
+
+  /// Scrolling within a screen of the end loads earlier days, like an
+  /// endless journal (the button stays for when the page can't scroll).
+  @objc private func scrolled() {
+    guard !loadingMore, moreButton != nil, !isHidden else { return }
+    loadingMore = true
+    DispatchQueue.main.async { [weak self] in
+      guard let self else { return }
+      self.loadingMore = false
+      guard self.moreButton != nil else { return }
+      self.layoutSubtreeIfNeeded()
+      let visible = self.scrollView.contentView.bounds
+      if visible.maxY > self.document.bounds.height - visible.height { self.showMore() }
+    }
+  }
 
   private var wantedDays: [NoteRef] {
     let today = NoteStore.shared.today
@@ -851,12 +872,25 @@ final class JournalView: ColumnPageView {
     MarkdownEditorView.flushAll()
     clearColumn()
     editors = [:]
-    shownDays = wantedDays
+    headers = [:]
+    moreButton = nil
+    shownDays = []
     builtForToday = NoteStore.shared.today
-    let today = NoteStore.shared.today
+    addDays(wantedDays)
+    revealContent()
+  }
 
-    for (index, day) in shownDays.enumerated() {
+  /// Adds days below those shown (and the button for earlier ones).
+  private func addDays(_ days: [NoteRef]) {
+    let today = NoteStore.shared.today
+    moreButton?.removeFromSuperview()
+    moreButton = nil
+    // The last day shown is no longer the last: it takes a day's gap.
+    if let last = shownDays.last, let editor = editors[last] { column.setCustomSpacing(48, after: editor) }
+
+    for (index, day) in days.enumerated() {
       let header = makeHeader(for: day, isToday: day == today)
+      headers[day] = header
       addToColumn(header, spacingAfter: 10)
       if day == today, let summary = makeSummary() {
         addToColumn(summary, spacingAfter: 20)
@@ -864,20 +898,13 @@ final class JournalView: ColumnPageView {
       let editor = MarkdownEditorView(ref: day, placeholder: day == today ? "What's on your mind today?" : "")
       editor.onOpenLink = { [weak self] url in self?.navigator?.openLink(url) }
       editor.onSearch = { [weak self] url in self?.navigator?.openSearch(url) }
-      editors[day] = editor
-      addToColumn(editor, spacingAfter: index == shownDays.count - 1 ? 32 : 48)
-    }
-
-    headers = [:]
-    for view in column.arrangedSubviews {
-      if let header = view as? DayHeaderView { headers[header.day] = header }
-    }
-    for editor in editors.values {
       editor.onTextChange = { [weak self] in self?.refreshToc() }
       editor.onLayout = { [weak self] in self?.followFlash() }
+      editors[day] = editor
+      addToColumn(editor, spacingAfter: index == days.count - 1 ? 32 : 48)
     }
+    shownDays += days
     refreshToc()
-    revealContent()
 
     let remaining = NoteStore.shared.journalDays.filter { $0 != today }.count - (shownDays.count - 1)
     if remaining > 0 {
@@ -886,6 +913,7 @@ final class JournalView: ColumnPageView {
       more.isBordered = false
       more.contentTintColor = Theme.accent
       column.addArrangedSubview(more)
+      moreButton = more
     }
   }
 
@@ -964,9 +992,12 @@ final class JournalView: ColumnPageView {
     })
   }
 
+  /// The earlier days go below those shown, where the page stays.
   @objc private func showMore() {
     dayLimit += 10
-    reload()
+    let wanted = wantedDays
+    guard wanted.starts(with: shownDays) else { return reload() }
+    addDays(Array(wanted.dropFirst(shownDays.count)))
   }
 
   override var searchableEditors: [MarkdownEditorView] { shownDays.compactMap { editors[$0] } }
