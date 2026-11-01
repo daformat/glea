@@ -2,6 +2,14 @@
 
 What changed in each release of Glea.
 
+## 0.23.1 Beta — 2026-11-01
+
+- The journal goes on as you scroll: earlier days load on their own as you
+  near the end. Show earlier days is still there, and now leaves the page
+  where it was, so you can scroll on into the days it adds.
+- In a page you peek at, the Open as Tab icon lines up with the buttons
+  next to it.
+
 ## 0.23.0 Beta — 2026-10-31
 
 - All Notes has a sort menu, between search and +: sort your notes by date
