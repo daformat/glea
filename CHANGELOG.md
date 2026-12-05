@@ -2,6 +2,10 @@
 
 What changed in each release of Glea.
 
+## 0.24.0 Beta — 2026-12-05
+
+- Web pages run on Chromium 158 (up from 156), with its security fixes.
+
 ## 0.23.1 Beta — 2026-11-01
 
 - The journal goes on as you scroll: earlier days load on their own as you
