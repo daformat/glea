@@ -1,8 +1,8 @@
 diff --git a/sandbox/policy/mac/renderer.sb b/sandbox/policy/mac/renderer.sb
-index f67307c763..e8ca64d5ae 100644
+index 69c297cb80..f2e8873e18 100644
 --- a/sandbox/policy/mac/renderer.sb
 +++ b/sandbox/policy/mac/renderer.sb
-@@ -77,6 +77,12 @@
+@@ -82,6 +82,12 @@
    (ipc-posix-name "apple.shm.notification_center")  ; https://crbug.com/792217
  )
  

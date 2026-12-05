@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds CEF 156 (branch 8078, the commit Glea ships) with H.264 and AAC
+# Builds CEF 158 (branch 8127, the commit Glea ships) with H.264 and AAC
 # support where macOS does the decoding:
 #   - H.264 video: VideoToolbox (Chromium's GPU-process decoder). FFmpeg's
 #     video decoders are compiled out, and so are OpenH264 (encoding uses
@@ -24,8 +24,8 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 GLEA=$(cd "$HERE/../.." && pwd)
 WORK=${CEF_BUILD_DIR:-$HOME/dev/cef-build}
-BRANCH=8078
-COMMIT=4fa4ab516dacf6c49fc7e6e70d2b7ebce29fa35f
+BRANCH=8127
+COMMIT=89004482e7003e635a6178275ac8c294c1512103
 SRC=$WORK/chromium_git/chromium/src
 
 export PATH=$WORK/depot_tools:$PATH

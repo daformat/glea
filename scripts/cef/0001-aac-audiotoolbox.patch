@@ -1,8 +1,8 @@
 diff --git a/media/ffmpeg/ffmpeg_common.cc b/media/ffmpeg/ffmpeg_common.cc
-index 280dce6885..b16a8a3774 100644
+index e4c443001d..05500097f5 100644
 --- a/media/ffmpeg/ffmpeg_common.cc
 +++ b/media/ffmpeg/ffmpeg_common.cc
-@@ -409,6 +409,13 @@ bool AVCodecContextToAudioDecoderConfig(const AVCodecContext* codec_context,
+@@ -403,6 +403,13 @@ bool AVCodecContextToAudioDecoderConfig(const AVCodecContext* codec_context,
  #else
        NOTREACHED();
  #endif
@@ -16,7 +16,7 @@ index 280dce6885..b16a8a3774 100644
  #if BUILDFLAG(ENABLE_PLATFORM_MPEG_H_AUDIO)
      case AudioCodec::kMpegHAudio:
        channel_layout = CHANNEL_LAYOUT_BITSTREAM;
-@@ -454,10 +461,27 @@ bool AVCodecContextToAudioDecoderConfig(const AVCodecContext* codec_context,
+@@ -448,10 +455,27 @@ bool AVCodecContextToAudioDecoderConfig(const AVCodecContext* codec_context,
      codec_delay = 0;
    }
  
@@ -48,7 +48,7 @@ index 280dce6885..b16a8a3774 100644
  
  #if BUILDFLAG(ENABLE_PLATFORM_AC3_EAC3_AUDIO)
    // These are bitstream formats unknown to ffmpeg, so they don't have
-@@ -483,6 +507,8 @@ bool AVCodecContextToAudioDecoderConfig(const AVCodecContext* codec_context,
+@@ -477,6 +501,8 @@ bool AVCodecContextToAudioDecoderConfig(const AVCodecContext* codec_context,
        if (aac_parser.Parse(extra_data, &media_log))
          config->set_profile(aac_parser.GetProfile());
      }
@@ -58,7 +58,7 @@ index 280dce6885..b16a8a3774 100644
  #endif
  
 diff --git a/media/filters/audio_file_reader.cc b/media/filters/audio_file_reader.cc
-index 4b88853014..8363473388 100644
+index 417eca7552..61ea1cd970 100644
 --- a/media/filters/audio_file_reader.cc
 +++ b/media/filters/audio_file_reader.cc
 @@ -28,6 +28,11 @@
@@ -90,7 +90,7 @@ index 4b88853014..8363473388 100644
    if (!decoder_) {
      decoder_ = std::make_unique<FFmpegAudioDecoder>(
 diff --git a/media/filters/mac/audio_toolbox_audio_decoder.cc b/media/filters/mac/audio_toolbox_audio_decoder.cc
-index 03c8cf1b0e..7f42bce7d5 100644
+index 03c8cf1b0e..5fddeeda98 100644
 --- a/media/filters/mac/audio_toolbox_audio_decoder.cc
 +++ b/media/filters/mac/audio_toolbox_audio_decoder.cc
 @@ -40,11 +40,42 @@ bool CanUseAudioToolbox(const AudioDecoderConfig& config) {
@@ -292,7 +292,7 @@ index 03c8cf1b0e..7f42bce7d5 100644
    }
  }
 diff --git a/media/filters/mac/audio_toolbox_audio_decoder.h b/media/filters/mac/audio_toolbox_audio_decoder.h
-index b50c0ca201..2a66603ba9 100644
+index b50c0ca201..7ac1c8929b 100644
 --- a/media/filters/mac/audio_toolbox_audio_decoder.h
 +++ b/media/filters/mac/audio_toolbox_audio_decoder.h
 @@ -12,6 +12,7 @@
@@ -343,7 +343,7 @@ index b50c0ca201..2a66603ba9 100644
    ScopedAudioConverterRef decoder_;
  
 diff --git a/media/mojo/services/gpu_mojo_media_client_mac.cc b/media/mojo/services/gpu_mojo_media_client_mac.cc
-index 1d1ec8a5db..2e2db4930e 100644
+index 1d1ec8a5db..fbeb062700 100644
 --- a/media/mojo/services/gpu_mojo_media_client_mac.cc
 +++ b/media/mojo/services/gpu_mojo_media_client_mac.cc
 @@ -32,7 +32,11 @@ class GpuMojoMediaClientMac final : public GpuMojoMediaClient {
